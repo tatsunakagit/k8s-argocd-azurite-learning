@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: azurite
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: azurite
+  template:
+    metadata:
+      labels:
+        app: azurite
+    spec:
+      containers:
+        - name: azurite
+          image: mcr.microsoft.com/azure-storage/azurite:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - azurite
+          args:
+            - "--blobHost=0.0.0.0"
+            - "--queueHost=0.0.0.0"
+            - "--tableHost=0.0.0.0"
+            - "--skipApiVersionCheck"
+            - "--location=/data"
+            - "--debug=/data/debug.log"
+            - "--loose"
+          ports:
+            - name: blob
+              containerPort: 10000
+            - name: queue
+              containerPort: 10001
+            - name: table
+              containerPort: 10002
+          volumeMounts:
+            - name: azurite-data
+              mountPath: /data
+      volumes:
+        - name: azurite-data
+          emptyDir: {}
